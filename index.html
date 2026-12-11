@@ -185,6 +185,13 @@
     .grouplabel.s{color:var(--source)} .grouplabel.l{color:var(--built)} .grouplabel.r{color:var(--onward)}
   }
   @media (min-width:1021px){ .grouplabel{display:none} }
+
+  /* embed mode: ?embed=1 — hides the prose so the diagram is the whole page */
+  body.embed header.top,
+  body.embed .caption,
+  body.embed .credit{display:none}
+  body.embed .page{padding:18px 22px 24px}
+  body.embed .legend{margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -262,6 +269,7 @@
 </div>
 
 <script>
+if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add('embed'), document.addEventListener('DOMContentLoaded', function(){ document.body.classList.add('embed'); });
 const DATA = {
   source: {
     side:"", sideColor:"var(--source)",
@@ -466,6 +474,16 @@ window.addEventListener('load', draw);
 window.addEventListener('resize', draw);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 setTimeout(draw, 120);
+
+/* embed mode: tell the hosting page how tall we are, so the iframe can fit us */
+if (document.documentElement.classList.contains('embed')) {
+  var sendH = function(){
+    try { parent.postMessage({ watershedHeight: document.documentElement.scrollHeight }, '*'); } catch(e){}
+  };
+  window.addEventListener('load', sendH);
+  window.addEventListener('resize', sendH);
+  setTimeout(sendH, 300); setTimeout(sendH, 1000);
+}
 </script>
 </body>
 </html>
